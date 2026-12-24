@@ -1,4 +1,4 @@
-"""Make the comb maps (see world/adversarial_maps.py), then their starts.
+"""Make the comb maps for E8 (see world/adversarial_maps.py), then their starts.
 
 From the project root:
     python -m experiments.make_adversarial_maps

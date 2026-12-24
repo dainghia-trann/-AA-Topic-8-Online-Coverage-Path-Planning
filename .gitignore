@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# editor
+.vscode/
+
+# generated results (commit final CSVs later on purpose)
+experiments/results/
+results/
+_to_delete/
+
+# LaTeX build files
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.bbl
+report/*.blg
+report/*.synctex.gz
+report/*.fdb_latexmk
+report/*.fls
+# report/main.pdf
+
+# macOS
+.DS_Store
