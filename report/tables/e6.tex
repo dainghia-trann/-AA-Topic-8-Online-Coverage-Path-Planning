@@ -1,0 +1,17 @@
+\begin{table}[ht]
+\centering
+\caption{E6: each variant against the default version of the same method on the 33 main maps with 20\,\% obstacles (bottom-left start). $\Delta L$ is the median paired change; the next column counts maps where the variant is shorter, equal and longer.}
+\label{tab:e6}
+\footnotesize
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+& \multicolumn{2}{c}{$L/(N-1)$} & $\Delta L$ & Maps & & Overlap & Computation \\ Variant & default & variant & (\%) & $-$ / $=$ / $+$ & $p$ & (\%) & time (s) \\
+\midrule
+BA*, path-based cost & 1.101 & 1.093 & $-0.1$ & 19 / 5 / 9 & $0.007$ & 11.1 $\to$ 10.2 & 0.22 $\to$ 15.96 \\
+$\varepsilon^*$, A* escapes & 1.176 & 1.094 & $-6.7$ & 28 / 1 / 4 & $<0.001$ & 16.0 $\to$ 7.3 & 17.71 $\to$ 16.26 \\
+C*, no pruning & 1.114 & 1.351 & $+21.5$ & 0 / 0 / 33 & $<0.001$ & 10.9 $\to$ 32.4 & 0.51 $\to$ 0.56 \\
+C*, no hole tours & 1.114 & 1.114 & $0.0$ & 1 / 28 / 4 & $0.138$ & 10.9 $\to$ 10.9 & 0.51 $\to$ 0.51 \\
+\bottomrule
+\end{tabular}
+\end{table}

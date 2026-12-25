@@ -1,0 +1,243 @@
+\section{Algorithms and implementation}
+\label{sec:algorithms}
+
+\subsection{Simulation framework}
+
+All methods are implemented in Python in one project, OCPP\_Grid, whose layers are shown in \cref{fig:architecture}. The \emph{world} layer holds the true map and the simulator. The simulator keeps the robot's true pose, rejects any illegal segment, answers lidar requests and records every quantity needed for the metrics. The \emph{robot} layer can only move and scan; it stores no map. The \emph{navigation} layer provides geometry (line-of-sight checks with the robot's radius), path following and Bug2. Each method in the \emph{algorithms} layer owns its own model of the world and builds it only from lidar scans. The \emph{evaluation} layer turns the simulator's records into metrics, and the \emph{experiments} layer contains the scripts that generate maps and run the methods.
+
+The one deliberate exception to the rule that algorithms never read the true map is the offline reference of \cref{sec:bcd}, which by definition knows the map. It still moves only through the robot, so it is measured in exactly the same way.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\textwidth]{architecture.png}
+\caption{Modules of the OCPP\_Grid framework and the calls between them.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{BA*}
+
+BA* \citep{viet2013bastar} alternates between two phases. In the \emph{boustrophedon motion} (BM, Algorithm~3 of the paper) the robot moves cell by cell with the priority north, south, east, west, until none of the four neighbours is free and uncovered; this cell is a \emph{critical point}. The robot then lists all covered cells $s$ that border uncovered space in the pattern of Eq.~6--7 of the paper ($\mu(s)\ge 1$); these are the \emph{backtracking points}. It chooses the best one by Eq.~9, either the closest in straight-line distance or the one with the shortest smoothed A* path, and drives there with A* restricted to covered cells, after shortening the path with A*SPT (connect each point to the farthest later point in line of sight). \Cref{alg:bastar} gives the main loop.
+
+\begin{algorithm}[ht]
+\caption{BA* main loop}
+\label{alg:bastar}
+\begin{algorithmic}[1]
+\State $M \gets \{s\}$ \Comment{covered tiles}
+\Loop
+  \State run BM from the current cell until a critical point $s_{cp}$; add the covered cells to $M$
+  \State $L \gets \{ s \in M : \mu(s) \ge 1 \}$ \Comment{backtracking points}
+  \If{$L = \emptyset$} \State \Return \Comment{no backtracking point left} \EndIf
+  \State $s_{sp} \gets \arg\min_{s \in L} f(s, s_{cp})$ \Comment{Eq.~9}
+  \State $P \gets$ A*$(s_{cp}, s_{sp})$ over cells of $M$; $P \gets$ A*SPT$(P)$
+  \State follow $P$
+\EndLoop
+\end{algorithmic}
+\end{algorithm}
+
+\Cref{fig:run-ba} shows one such cycle from a real run on our $30\times30$ development map. The robot is stuck in a corridor and the list $L$ holds 14 backtracking points. BA* chooses the one with the smallest straight-line distance. It lies just behind the wall, so the robot has to drive around the wall to reach it: the A* path has 44 cells, and A*SPT reduces it to four straight segments. The example also shows the weakness of the straight-line distance, which ignores walls. \Cref{sec:extensions} tests the path-based alternative.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{run_ba_cycle.pdf}
+\caption{One cycle of BA* during a run (lidar range 3). (1)~The robot has reached a critical point; red squares are the backtracking points in $L$. (2)~A* path over covered cells and its smoothed version. (3)~The next boustrophedon motion starts from the chosen point. Grey-blue cells have not been seen by the lidar yet.}
+\label{fig:run-ba}
+\end{figure}
+
+\subsection{\texorpdfstring{$\varepsilon^*$}{epsilon*}}
+\label{sec:epsstar}
+
+$\varepsilon^*$ \citep{song2018epsilonstar} treats coverage as a sequence of decisions made by a supervisor, the \emph{exploratory Turing machine} (ETM). The ETM sits between the planner's memory and the robot (\cref{fig:eps-etm}). Its tape is not a single grid but a stack of grids, the \emph{multiscale adaptive potential surfaces} (MAPS), and its head reads one level of this stack at a time. The robot reports its cell $\lambda$ and the obstacles it has just seen; the ETM answers with a command (move, task, idle or stop) and a set of candidate waypoints.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.7\textwidth]{eps_fig1_etm_maps.png}
+\caption{The ETM as a supervisor of the robot. The tape is formed by the MAPS levels $\mathcal{E}^0,\dots,\mathcal{E}^L$; the head works on the level given by its state $CP^\ell$ and reads a neighbourhood around the robot's cell. Reproduced from \citet[Fig.~1]{song2018epsilonstar}.}
+\label{fig:eps-etm}
+\end{figure}
+
+\paragraph{The multiscale tiling.} The finest level $T^0$ is the grid of $\varepsilon$-cells, in our case the grid cells themselves. The coarser levels are built top-down: the whole area is halved along $x$ and along $y$ into four coarse cells, which form the coarsest level $T^L$; each coarse cell is halved again into four, and so on until a cell is less than two $\varepsilon$-cells wide. On a $40\times40$ map this gives $L=4$ coarse levels above the grid.
+
+\paragraph{Potentials at level 0.} Each grid cell carries a symbol: obstacle (O), forbidden (F, a safety buffer around obstacles), explored (E) or unexplored (U). Its potential is
+\[
+\mathcal{E}^0_{\alpha}(k) =
+\begin{cases}
+-1 & \text{if the cell is O or F},\\
+0  & \text{if the cell is E},\\
+B_\alpha & \text{if the cell is U},
+\end{cases}
+\]
+where $B$ is a fixed field designed offline. $B$ is constant along each column and grows by one per column from the right edge ($B=1$) to the left edge ($B=B_{\max}$). Since the robot always prefers the highest unexplored potential, it finishes the leftmost unexplored column first and then moves one column to the right: the back-and-forth pattern is built into the field. \Cref{fig:eps-potential} shows how the surface changes as cells are explored and obstacles are discovered.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.75\textwidth]{eps_fig3_potential.png}
+\caption{Construction of the level-0 potential surface. Top: at the start every cell is unexplored (U) and the surface equals the stepped field $B$. Bottom: explored cells (E) drop to 0, obstacles (O) and their forbidden buffer (F) drop to $-1$, and only the unexplored part keeps its steps. Reproduced from \citet[Fig.~3]{song2018epsilonstar}.}
+\label{fig:eps-potential}
+\end{figure}
+
+\paragraph{Potentials at higher levels.} A coarse cell at level $\ell\ge1$ gets the potential $\mathcal{E}^\ell_\alpha = p^U_\alpha \bar B_\alpha$, the share $p^U_\alpha$ of its grid cells that are still unexplored times the mean of $B$ over the cell. A coarse cell is therefore attractive when it is both large in unexplored area and far to the left, and it has potential 0 once it holds no unexplored cell. These values only need counting, so the update after each move is cheap.
+
+\paragraph{The ETM states.} \Cref{fig:eps-states} shows the state graph. In \emph{ST} the ETM initialises all cells as unexplored and adds the first obstacles. In the default state $CP^0$ it updates MAPS with the robot's new position and obstacles and reads a $7\times7$ window around the robot. The candidates are the window cells with positive potential that are \emph{directly reachable}, meaning the straight segment from the robot to the cell crosses no obstacle. If the robot's own cell is unexplored it is tasked first (state \emph{WT}), unless the cells above and below are both unexplored, in which case the robot first moves up or down so that it does not split a column in the middle. Otherwise the candidates with the highest potential form the waypoint set $wp$; if there are several, the robot picks the one with the lowest cost
+\[
+C_{\mu,\lambda} = d_{\mu,\lambda}\,C_{Tr} + \theta_{\mu,\lambda}\,C_{Tu},
+\]
+the distance to the cell's centre plus the turn needed from the current heading (Eq.~5 of the paper). If the window has no candidate but the previous waypoint is still unexplored, the robot keeps it.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.62\textwidth]{eps_fig4_etm_states.png}
+\caption{State transition graph of the ETM. The machine cycles between $CP^0$ and $WT$ while it covers, climbs to $CP^1,\dots,CP^L$ when it is stuck in a local extremum, and halts in $FN$ when even the coarsest level has no positive potential. Reproduced from \citet[Fig.~4]{song2018epsilonstar}.}
+\label{fig:eps-states}
+\end{figure}
+
+\paragraph{Escaping a local extremum.} When $CP^0$ finds no waypoint, the robot is surrounded by explored cells and obstacles. The ETM moves its head to level 1 (state $CP^1$) and looks at the coarse cell that contains the robot and its neighbours. It takes the one with the highest positive potential and picks a \emph{random} unexplored grid cell inside it as the escape waypoint. If no coarse cell at level 1 has positive potential, it goes to level 2, and so on. As soon as a waypoint is found it returns to $CP^0$. If none is found even at level $L$, no coarse cell contains an unexplored cell any more and the ETM halts in \emph{FN}: coverage is complete. The paper proves that the ETM halts in finite time, because every cycle flips at least one cell away from U, and that every allowed cell is tasked exactly once. An escape waypoint is usually not directly reachable; the paper leaves the navigation open (``any existing shortest path algorithm'') and uses Bug2 \citep{lumelsky1987path,ng2007performance} for simplicity. A level-0 decision costs $O(N)$ for a window of $N$ cells, and an escape at most $O(N + L\cdot M)$ for $M$ coarse cells per neighbourhood, so the cost per step does not depend on the size of the map.
+
+\paragraph{Our version.} We follow the paper's structure and parameters: a $7\times7$ window at level 0, the neighbourhood of touching coarse cells (at most $3\times3$) at higher levels, $B$ decreasing from left to right, and Eq.~5 with $C_{Tr}=1$ per cell and $C_{Tu}=1/45$ per degree, so a $45^\circ$ turn costs as much as one cell of travel. We drop the \emph{WT} state and the tasking command, because our robot covers a cell simply by entering it, and we use no forbidden buffer, because the simulator already keeps the robot's disc away from obstacles. The paper's floodfill rule (Remark~III.2) is implemented: unexplored cells that the robot can no longer reach are relabelled as obstacles, so the ETM does not try to visit the inside of large obstacles. Escape waypoints are reached with Bug2 by default and with A* on the robot's own map as an ablation; when the navigator reports a waypoint as unreachable, we mark it forbidden. \Cref{alg:epsstar} summarises one iteration.
+
+\begin{algorithm}[ht]
+\caption{$\varepsilon^*$ (simplified)}
+\label{alg:epsstar}
+\begin{algorithmic}[1]
+\State $q \gets ST$; initialise MAPS
+\While{$q \ne FN$}
+  \State scan; update obstacles and explored cells in MAPS
+  \State $(q, wp) \gets \delta(\lambda, q)$ \Comment{ETM transition}
+  \If{$wp \neq \emptyset$}
+    \State $g \gets$ cheapest candidate in $wp$ by Eq.~5
+    \State move one cell toward $g$ (Bug2 for escape waypoints, otherwise A* on the robot's own map)
+  \EndIf
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{C*}
+\label{sec:cstar}
+
+C* \citep{shen2025cstar} does not keep a grid at all in its original form. It stores what the robot knows as a \emph{rapidly covering graph} (RCG): a sparse graph whose nodes are possible waypoints and whose edges are collision-free segments between them. The graph is built while the robot drives, and it serves three purposes at once: it records which parts have been covered, it proposes the next waypoint, and it provides the way out of dead ends. \Cref{fig:cstar-operation} shows the main cycle.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.68\textwidth]{cstar_fig2_operation.png}
+\caption{The C* cycle: the robot drives and senses, new free space is sampled, the RCG is expanded and pruned, and the next waypoint is generated. Coverage holes trigger a TSP tour; dead ends trigger an escape to a retreat node. Reproduced from \citet[Fig.~2]{shen2025cstar}.}
+\label{fig:cstar-operation}
+\end{figure}
+
+\paragraph{Progressive sampling.} Everything the robot has sensed on its way to the current waypoint, and that has not been sampled before, forms the \emph{sampling front} $F_i$. Samples are placed on \emph{laps}, parallel straight lines at spacing $w$ that run in the direction of the back-and-forth motion and end at obstacles or the boundary. Only \emph{frontier samples} are kept: samples whose ball of radius $w$ contains an obstacle, the boundary or unknown space. Samples deep inside open space are skipped, because the robot will drive straight through them along the lap anyway. This keeps the graph small.
+
+\paragraph{Expansion and pruning.} Each frontier sample becomes a node. A new node is connected to the next node above and below on its own lap and to every node within $\sqrt2\,w$ on each neighbouring lap, if the segment is free (\cref{fig:cstar-rcg}b). The expanded graph is then pruned to \emph{essential} nodes: a node is kept if (1) it touches unknown space, so the graph can grow from it later, (2) it is an end of its lap, so the robot will reach the end of the lap, or (3) it is the node through which the robot steps from the end of a neighbouring lap, choosing the step closest to an obstacle when there are several. Edges are pruned in the same spirit, and edges along a lap that lose their middle node are merged into one. The result is a simple, connected and planar graph with $|E| \le 3|N|-6$, whose nodes lie only near obstacles and unknown space (\cref{fig:cstar-rcg}d). The paper shows that sampling, expansion and pruning each cost $O(|S_i|)$ per iteration, linear in the size of the new sampling front.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{cstar_fig6_rcg_growth.png}
+\caption{Growth of the RCG in one iteration. (a) Frontier samples in the new sampling front. (b) Expansion: new nodes are connected along laps and to neighbouring laps. (c) Pruning removes inessential nodes and edges (red crosses). (d) The updated, sparse RCG. Reproduced from \citet[Fig.~6]{shen2025cstar}.}
+\label{fig:cstar-rcg}
+\end{figure}
+
+\paragraph{Choosing the next waypoint.} Every node is Open (not yet visited) or Closed. From the current node the robot goes to the first Open neighbour in the order left lap, up, down, right lap (Algorithm~1 of the paper), choosing at random among several Open neighbours on a side lap. Because left comes first, the robot always returns to an unfinished lap on its left before moving on, and the laps are covered one after another from left to right. The current node is closed when the robot leaves it, except when Open nodes remain both above and below, which would mean leaving in the middle of an uncovered lap. If the robot moves left from a closed node while part of its own lap is still open, a \emph{link node} is inserted one step above or below so that this part stays reachable.
+
+\paragraph{Dead ends.} If no neighbour is Open, the robot is at a dead end. It then drives along the shortest path (A*) to the nearest \emph{retreat node}, an Open node that was within $\sqrt2\,w$ of the robot's past trajectory (\cref{fig:cstar-deadend}). Retreat nodes are close to where the robot has been, so the escape is short and the back-and-forth pattern resumes nearby. When no retreat node is left, coverage is complete. The escape costs $O(|N|\log|N|)$, but it is needed only at dead ends.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.55\textwidth]{cstar_fig8_dead_end.png}
+\caption{Dead-end escape. (a) All neighbours of the current node are closed. (b) The robot drives to the nearest retreat node (blue) and continues. Reproduced from \citet[Fig.~8]{shen2025cstar}.}
+\label{fig:cstar-deadend}
+\end{figure}
+
+\paragraph{Coverage holes.} A back-and-forth sweep can pass by a small pocket that is enclosed by obstacles and covered area. Most methods come back to such a \emph{coverage hole} much later, with a long detour. C* detects it immediately: after choosing the next goal, it flood-fills the Open nodes next to the current node, stopping at Closed nodes and at the goal. If the filled set does not touch unknown space, it is a hole. Extra nodes are added inside at spacing $w$, and the hole is covered right away with a tour from the current node, ending at the goal when possible, computed by nearest neighbour and improved by 2-opt (\cref{fig:cstar-hole}). The paper proves complete coverage from three facts: the graph keeps growing until all free space is sampled, it stays connected, and the robot only stops when no Open node is left.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{cstar_fig9_coverage_hole.png}
+\caption{Detection and coverage of a coverage hole. (a) The goal node is chosen at the current node. (b) The Open nodes between them form an enclosed region. (c) Extra nodes are created at spacing $w$. (d) The region is covered by a TSP tour before the sweep continues. Reproduced from \citet[Fig.~9]{shen2025cstar}.}
+\label{fig:cstar-hole}
+\end{figure}
+
+\paragraph{Our version on the grid.} On a grid the laps are simply the grid columns. Our robot covers the cell under its centre, so the coverage radius is half a cell and the condition $w \le 2r_c$ of the paper gives $w=1$ cell. With $w=1$ every free cell on a lap is a possible sample, and a frontier sample is a free cell with a non-free or unknown cell among its eight neighbours. The paper's robot senses continuously while driving; ours drives one cell at a time and scans after every cell, which gives the same sampling fronts without changing the robot. Pruning implements the three node rules; the further removal of inessential edges between essential nodes is skipped (\cref{tab:decisions}). We added one rule that is not in the paper, a \emph{safety net}: if no Open node is left but known free cells are still uncovered, these cells become Open nodes. Without it, our grid version sometimes stopped while uncovered cells were still known, typically after pruning had removed the last node next to them; every use is counted, and \cref{sec:experiments} reports how often it was needed. \Cref{alg:cstar} gives our main loop.
+
+\begin{algorithm}[ht]
+\caption{C* main loop (grid version)}
+\label{alg:cstar}
+\begin{algorithmic}[1]
+\State scan; add frontier samples as nodes; $n \gets$ start node
+\Loop
+  \State prune the RCG (optional)
+  \State $g \gets$ first open neighbour of $n$ in the order left, up, down, right
+  \If{$g = \text{none}$} \Comment{dead end}
+    \State close $n$; $P \gets$ shortest graph path to the nearest retreat node
+    \If{$P = \text{none}$} \State \Return \Comment{no open node left} \EndIf
+    \State drive $P$; $n \gets$ end of $P$; \textbf{continue}
+  \EndIf
+  \State update the state of $n$; add link nodes if moving left
+  \If{an enclosed coverage hole is next to $n$} \State drive a TSP tour through the hole ending at $g$
+  \Else \State drive to $g$ \EndIf
+  \State $n \gets g$ \Comment{every cell driven: scan, sample, expand the graph}
+\EndLoop
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{The online methods during a run}
+
+\Cref{fig:run-progress} compares the three online methods on the same map and start at four moments. All of them discover the map while they cover it, and at the beginning they behave almost alike. The differences come later. BA* moves on to the right and leaves several areas behind; at 75\,\% coverage a large part in the lower middle is still open, and the robot returns to it at the end with long diagonal trips. $\varepsilon^*$ and C* finish the left side first and move to the right like a front. $\varepsilon^*$ changes lanes with many short diagonal steps, while C* keeps its lanes straight. These are single runs that illustrate the behaviour; the statistical comparison follows in \cref{sec:experiments}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{run_progress.pdf}
+\caption{The three online methods while they run, on the development map with $N=684$ (lidar range 3, seed 0). Each column shows the state when the given share of the cells is covered, with the distance driven so far. Coloured cells are covered. The inside of large obstacles is never seen.}
+\label{fig:run-progress}
+\end{figure}
+
+\subsection{Offline reference: boustrophedon cellular decomposition}
+\label{sec:bcd}
+
+The offline reference knows the whole map. A vertical sweep line runs over the columns; in each column the maximal free runs are segments, and a segment continues the region on its left only if the link is one-to-one. Splits, merges and new segments start new regions, which reproduces the critical points of the boustrophedon decomposition \citep{choset2000coverage}. Each region is covered with a zigzag of north--south--east--west steps, and the regions are visited greedily: from the robot's position, the region whose entry cell is closest by true shortest path comes next (one Dijkstra search per choice). Trips between regions are smoothed like BA*'s backtracking paths.
+
+\begin{algorithm}[ht]
+\caption{Offline BCD reference}
+\label{alg:bcd}
+\begin{algorithmic}[1]
+\State decompose the reachable free cells into regions by a column sweep
+\While{some region is not swept}
+  \State Dijkstra from the robot; choose the region and sweep option with the closest entry
+  \State drive the smoothed shortest path to the entry; sweep the region with a zigzag
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Navigators}
+
+Every method sometimes has to drive to a target that is not next to the robot. BA*, C* and the offline reference use shortest paths (A* or Dijkstra) over cells they know to be free. $\varepsilon^*$ uses Bug2 \citep{lumelsky1987path} for its escape waypoints, following its paper (see also the comparison of bug algorithms by \citet{ng2007performance}): the robot follows the straight line to the target and, when blocked, follows the obstacle's boundary until it can continue on that line closer to the target. Our grid version keeps the obstacle on the right, moves with north, south, east and west steps along boundaries, and treats unknown cells as blocked.
+
+\subsection{Implementation decisions}
+
+Every paper leaves some details open, and a grid is not the continuous space most of them assume. \Cref{tab:decisions} lists the choices we made.
+
+\begin{table}[ht]
+\centering
+\caption{Decisions made where the papers were vague or where the grid required an adaptation.}
+\label{tab:decisions}
+\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Topic & Decision \\
+\midrule
+Grid model & One cell = robot diameter (0.35\,m); the robot covers the cells its centre crosses; diagonal steps may not cut corners. \\
+BA* motion & BM uses only N, S, E, W steps with that priority; A* may move diagonally. \\
+BA* Eq.~9 & Euclidean cost by default; the A*SPT-based cost is an option used in the ablation. Ties go to the first point in scan order. \\
+BA* Algorithm~2 & A closed neighbour is skipped; $g$ is updated only for new or cheaper neighbours (two fixes to the pseudocode). \\
+$\varepsilon^*$ & No WT state and no tasking; the escape cell inside a coarse cell is random, as in the paper (seeded); escape waypoints are reached with Bug2 (A* as an ablation). \\
+$\varepsilon^*$ knowledge & Given its true position and the area size $W\times H$ (needed for MAPS, as in the paper); BA* and C* start at $(0,0)$ without the area size. \\
+$\varepsilon^*$ reachability & A cell counts as directly reachable only if the robot's disc (radius 0.49) fits along the straight line; a centre-line check accepted corner squeezes and made the robot oscillate. \\
+C* laps & Laps are grid columns, $w=1$ cell; frontier samples are free cells with a non-free cell among their 8 neighbours. \\
+C* sensing & The algorithm drives one cell at a time and scans after each cell, imitating continuous sensing without changing the robot. \\
+C* ties & Random among open neighbours on a side lap, as in the paper (seeded). \\
+C* pruning & The three essential-node rules; the current node and open link nodes are also kept; removal of inessential edges between essential nodes is skipped. \\
+C* holes & The tour ends at the chosen goal (the paper's first case); holes larger than 200 cells are left to the normal sweep. \\
+C* escape & If no retreat node is open, the nearest open node is used; if pruning splits the graph, a shortest path over known free cells is used (counted). \\
+C* safety net & Not in the paper: if no open node is left but known free cells are still uncovered, they become open nodes (counted and reported). \\
+Bug2 & m-line = chain of cells along the straight segment; boundary following with N/E/S/W steps; unknown cells count as blocked. \\
+A* & Binary heap open list; ties broken in first-seen order, giving exactly the same paths as the original dictionary version. \\
+Line of sight & Each distinct cell is tested once; radius 0 tests only the centre. Identical answers on 36{,}000 random segments. \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,67 @@
+\section{Algorithm analysis}
+\label{sec:analysis}
+
+\subsection{Correctness and type of guarantee}
+
+\paragraph{BA*.} We argue that BA* always terminates, and then show that it can stop before every cell of $R$ is covered.
+
+\begin{proposition}
+On a finite grid, BA* terminates.
+\end{proposition}
+\noindent\emph{Proof sketch.} Each BM run starts at an uncovered cell (a backtracking point borders one and BM steps into it) or at the start, and covers at least one new cell, so the number of BM runs is at most $N$. Each backtracking path runs over covered cells only; since the covered set is connected (every cell was entered from a covered neighbour), A* always finds such a path. Hence the loop ends after finitely many iterations.\qed
+
+\paragraph{BA* can stop early.} Termination does not imply complete coverage. BA* stops when no covered cell has $\mu(s)\ge 1$, but $\mu(s)$ counts a free neighbour to the east, west or south only if a diagonal cell next to that neighbour is blocked. A covered cell can therefore border uncovered space and still have $\mu(s)=0$.
+
+\Cref{fig:bastar-early-stop} shows an example from our implementation: two $3\times5$ rooms joined by a one-cell doorway, with the robot starting in the doorway. North and south of the start are walls, so BM moves east, and two BM runs cover the east room. Only the start cell borders the west room. Its west neighbour is free, but the north-west and south-west cells are free as well, so $\mu(s)=0$. The backtracking list is empty and BA* stops after covering 16 of the 31 reachable cells (51.6\,\%).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.95\textwidth]{ba_star_early_stop.pdf}
+\caption{BA* stops before the west room is covered. (a)~Solid lines are the two BM runs, from $S_i$ to $E_i$; the dashed line is the backtracking path. Green cells are covered, hatched cells are free but never covered, and grey cells are obstacles. (b)~Around the start cell $S_1$, no free east, west or south neighbour has a blocked diagonal cell next to it, so $\mu(S_1)=0$.}
+\label{fig:bastar-early-stop}
+\end{figure}
+
+The case is rare but can be severe. In a development check on 200 random $20\times20$ maps (density 20\,\%, seeds 0--199, five starts each), 2 of 1000 runs stopped early, the same two with a lidar range of one and of three cells, and the worse one covered only 1.3\,\% of the reachable cells. In the full experiments, none of the 500 runs on random maps stopped early, but 11 of 500 runs on indoor maps did (\cref{sec:results-complete}). We therefore report the coverage rate of every run and do not assume it is 100\,\%. This behaviour follows from the published rules: Algorithm~5 of the paper ends the task as soon as the backtracking list is empty, and Eq.~6--7 admit only corner tiles to that list. The paper states that BA* covers the entire workspace from any start position \citep{viet2013bastar}; the example shows that this does not hold in general on a grid. The run counts above come from our implementation.
+
+BA* gives no optimality guarantee.
+
+\paragraph{$\varepsilon^*$.} The paper argues complete coverage from the structure of the MAPS: as long as some cell is unexplored, some level has a coarse cell with positive potential, so the ETM never stops early, and each move explores or approaches an unexplored cell. The argument assumes that every unexplored cell the robot tries to reach is either reached or truly unreachable. Our simplified version keeps the structure of the MAPS, but it does not always satisfy this assumption. A waypoint that the navigator reports as unreachable is marked forbidden, so that it is not chosen forever. With A* on the robot's own map this report can be trusted for the cells known so far, and all 990 runs with this navigator were complete. Our Bug2, however, sometimes gives up on a cell that can be reached. The cell is then lost, and so are all cells that can only be entered through it, because the flood fill treats them as closed off. With Bug2 our version is therefore \emph{not} complete: it missed cells in 5.4\,\% of the runs on random maps and in 12.8\,\% of the indoor runs (\cref{sec:results-complete}). This is a property of our implementation and does not contradict the argument of the paper. There is no optimality guarantee.
+
+\paragraph{C*.} The paper's Theorem IV.3 is a proof sketch: the graph spreads over the whole free space, lap-by-lap motion with $w\le 2r_c$ covers each lap, and the robot continues while open or retreat nodes exist. The paper itself states that boundary coverage is only resolution-complete with respect to the graph. In our grid version the safety net guarantees termination with every known free cell covered, at the price of extra travel; we report how often it is used.
+
+\paragraph{Offline BCD.} Every reachable free cell belongs to exactly one region, and each region is swept completely, so the method is complete. The greedy order gives no optimality guarantee.
+
+\subsection{Time and space complexity}
+
+\Cref{tab:complexity} summarises the cost of one decision and the memory of each method in terms of $N=|R|$. The empirical check of these bounds is experiment E4 (log--log plots of runtime against $N$) and E5 (profiling).
+
+\begin{table}[ht]
+\centering
+\caption{Complexity per decision and memory. $N$: reachable cells; $k$: regions; $|S_F|$: new samples per iteration; $|V|$: graph nodes.}
+\label{tab:complexity}
+\small
+\begin{tabularx}{\textwidth}{lXXl}
+\toprule
+Method & Normal step & Expensive step & Space \\
+\midrule
+BA* & BM step $O(1)$ & backtracking: list $L$ in $O(N)$, A* $O(N\log N)$ with a heap ($O(N^2)$ with the original dictionary), A*SPT $O(|P|^2)$ line-of-sight checks & $O(N)$ \\
+$\varepsilon^*$ & window of $(2h+1)^2$ cells, each with a line-of-sight check, plus a short A* & flood fill $O(N)$ when new obstacles are seen; escape through $O(\log N)$ levels & $O(N)$ over all levels \\
+C* & $O(|S_F|)$ sampling and graph expansion; goal choice $O(1)$ & escape $O(|V|\log |V|)$ (Dijkstra on the graph); hole tour $O(h^2)$ & $O(|V|)$, $|E|\le 3|V|-6$ \\
+Offline BCD & -- & decomposition $O(WH)$; ordering $k$ Dijkstra searches, $O(kN\log N)$ & $O(N)$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Competitive analysis}
+
+For online coverage of grid environments, tight worst-case results are known. Spanning-tree coverage \citep{gabriely2003online} produces a path of length at most $(n+m)D$, where $D$ is the tool size, $n$ the number of cells and $m\le n$ the number of boundary cells. This is at most twice the offline optimum. No online algorithm can do better in the worst case: for every $\epsilon>0$, some environment forces a path of at least $(2-\epsilon)$ times the optimum. These results use that paper's own robot and motion model. We know of no such bounds for BA*, $\varepsilon^*$ and C*, so we measure the ratio empirically against the reference value $N-1$ and against the offline BCD reference (E1, E8).
+
+\paragraph{Adversarial maps.} A natural bad case for boustrophedon methods is a \emph{comb}: a corridor with many narrow dead-end teeth. Each tooth ends in a critical point, after which the robot must travel back along the corridor to the next backtracking point. If the teeth are long and the critical points end up far from the next uncovered cell, the travel per tooth grows with the size of the comb. Experiment E8 builds combs of growing size and measures how the ratio $L/(N-1)$ grows. Our combs have a corridor three cells wide. Each tooth is three cells wide and eight cells long, and neighbouring teeth are separated by a wall two cells thick. A comb with $k$ teeth therefore has a corridor of $5k-2$ cells in length and $N=3(5k-2)+24k=39k-6$ free cells. We use $k=4,8,16,32$ with teeth pointing north (vertical) or east (horizontal). The expected growth did not appear for BA* and C*: their ratios level off between 1.21 and 1.32. It did appear for $\varepsilon^*$ with Bug2 on horizontal combs, where the ratio rises from 1.98 to 11.31 (\cref{sec:results-limits}).
+
+\subsection{Optimality gap}
+
+On small maps the offline optimum can be computed exactly as a travelling salesman path over the cells of $R$ with shortest-path distances, solved with an integer program. Experiment E7 does this on ten $6\times6$ maps and reports, for each method, the gap $(L-L^*)/L^*$ and how close $N-1$ is to the optimum. The integer program is solved with HiGHS through SciPy, and subtour constraints are added only when needed. The optimum is exact for steps to the eight neighbouring cells.
+
+\subsection{Randomness}
+
+BA* and the offline reference are deterministic: the same map and start always give the same path. $\varepsilon^*$ (escape cell) and C* (ties on a side lap) are randomized, as in their papers. Following the course rules, each randomized method is run with 30 seeds per instance (map and start), and results are reported as median and interquartile range. The only exception is the scaling experiment E4, which uses fewer seeds to limit the run time (\cref{sec:setup}).

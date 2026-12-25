@@ -1,0 +1,12 @@
+[
+  {
+    "python": "3.12.2",
+    "numpy": "2.5.5",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+    "machine": "DESKTOP-MOQMFRR",
+    "workers": 6,
+    "logical_cpus": 16,
+    "started": "2026-12-24 03:46:24"
+  }
+]

@@ -1,0 +1,17 @@
+\begin{table}[ht]
+\centering
+\caption{E9: effect of the start position and of the seed on $L/(N-1)$, main maps. The spread over starts is the largest minus the smallest value on the same map; medians over maps.}
+\label{tab:e9}
+\small
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{lrrrrr}
+\toprule
+& \multicolumn{2}{c}{Median ratio} & \multicolumn{2}{c}{Spread over starts} & Spread over \\ Method & bottom-left & middle & 2 starts & 5 starts & 30 seeds (IQR) \\
+\midrule
+BA* & 1.100 & 1.107 & 0.016 & 0.040 & -- \\
+$\varepsilon^*$ & 1.169 & 1.175 & 0.033 & -- & 0.005 \\
+C* & 1.100 & 1.123 & 0.024 & -- & 0.005 \\
+Offline BCD & 1.095 & 1.104 & 0.013 & 0.032 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

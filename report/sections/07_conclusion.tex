@@ -1,0 +1,55 @@
+\section{Conclusion and limitations}
+\label{sec:conclusion}
+
+We implemented three online coverage methods, BA*, $\varepsilon^*$ and C*, and an offline reference on one simulator, and compared them in 32{,}265 runs on 318 maps. \Cref{tab:summary} summarises the results.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of the main results. Path ratios are medians of $L/(N-1)$ on the starts shared by all methods.}
+\label{tab:summary}
+\small
+\begin{tabular}{lcccc}
+\toprule
+& BA* & $\varepsilon^*$ (Bug2) & C* & Offline BCD \\
+\midrule
+Knows the map in advance & no & no & no & yes \\
+Path ratio, random maps (E1) & 1.103 & 1.177 & 1.116 & 1.101 \\
+Path ratio, indoor maps (E3) & 1.118 & 1.275 & 1.106 & 1.104 \\
+Largest ratio, E1, E3 and E8 & 1.37 & 11.34 & 1.48 & 1.29 \\
+Turns, 20\,\% obstacles & 224 & 366 & 230 & 205 \\
+Incomplete runs, random / indoor & 0 / 2.2\,\% & 5.4 / 12.8\,\% & 0 / 0 & 0 / 0 \\
+Time for a $160\times160$ map & 3.6\,s & 716\,s & 7.0\,s & 16.6\,s \\
+Slope of time against $N$ & 1.10 & 1.41 & 1.04 & 1.24 \\
+Needs to see more than one cell ahead & no & no & yes & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Main findings}
+
+\begin{enumerate}
+\item \textbf{BA* and C* cover unknown maps almost as well as a greedy planner that knows the map.} Their median paths are about 0.2 to 1.5\,\% longer than those of BCD on both random and indoor maps. The difference between BA* and C* is below 1.5\,\% and not significant on indoor maps.
+\item \textbf{Published rules do not always give complete coverage.} BA* stopped early in 11 of 500 indoor runs and once covered less than 10\,\% of the map, exactly in the way our analysis predicts. Our $\varepsilon^*$ with Bug2 missed cells in 5.4\,\% of the random and 12.8\,\% of the indoor runs, usually a single one; this is a weakness of our Bug2 version. C* was complete in every run, with the help of a safety net that we added.
+\item \textbf{The way a robot escapes from a dead end matters more than the way it sweeps.} Replacing Bug2 by A* makes the paths of $\varepsilon^*$ 6.7\,\% shorter, removes all incomplete runs in our ablation and puts it on the level of BA* and C*. On horizontal combs it is the difference between a ratio that keeps growing (up to 11.3) and one that stays near 1.3.
+\item \textbf{The costs grow as expected for BA* and C*, but not for $\varepsilon^*$.} BA* and C* need almost linear time. $\varepsilon^*$ grows with an exponent of 1.41, most likely because our implementation repeats a flood fill of the whole map.
+\item \textbf{The sensor decides which method fits.} BA* gains nothing from a longer lidar range, while C* needs about three cells to work well.
+\end{enumerate}
+
+\paragraph{Which method should be used?} For a robot with a very short sensor and little computing power, BA* is the best choice, if a final check for uncovered neighbours is added. If the sensor sees at least three cells and complete coverage is required, we recommend C*. $\varepsilon^*$ is competitive only with a map-based navigator, and then the price is more turns and much more computation.
+
+\subsection{Limitations}
+
+\begin{itemize}
+\item \textbf{Grid instead of continuous space.} All methods run on a grid with one cell per robot diameter. The papers of BA* and C* work in continuous space, so absolute numbers are not directly comparable with theirs. The planned comparison with the maps of the BA* paper (E10) was not run.
+\item \textbf{Simplified $\varepsilon^*$ and Bug2.} Our $\varepsilon^*$ has no waiting state and no tasking, and our Bug2 sometimes reports a reachable cell as unreachable. We found this problem after the experiments and report the results as they are. The results describe our implementation and must not be read as a verdict on the published method.
+\item \textbf{Unequal prior knowledge.} $\varepsilon^*$ is given its true position and the size of the area, as its paper assumes, while BA* and C* only know their position relative to the start. This favours $\varepsilon^*$ slightly.
+\item \textbf{C* adaptations.} Laps are grid columns ($w=1$), and a safety net that is not in the paper ensures that all known cells are covered. It was used in 46\,\% of the runs on random maps and in 6\,\% of the indoor runs, so the completeness of C* cannot be credited to the paper's rules alone.
+\item \textbf{Offline reference.} The greedy decomposition is not optimal. On tiny maps it is 32\,\% above the optimum, so ratios to BCD look better than ratios to the optimum would.
+\item \textbf{Reduced runs.} The randomized methods used two of five starts in E1 and one in E3. In E4 they used 10 seeds up to $40\times40$, 5 at $80\times80$ and one at $160\times160$. The small variation between seeds (\cref{tab:e9}) suggests that this does not change the conclusions.
+\item \textbf{Ideal conditions.} Sensors and motion are free of errors, and the maps are static. Time and energy come from a simple model with assumed constants.
+\item \textbf{Timing in Python.} Absolute times depend on the implementation and on the parallel runs; the slopes and orders of magnitude are more reliable.
+\end{itemize}
+
+\subsection{Future work}
+
+The results suggest three direct improvements: a final completeness check for BA*, a repaired Bug2 or an A* navigator as the default for $\varepsilon^*$, and a local instead of a global flood fill in $\varepsilon^*$. A stronger offline reference, for example an improved order of the BCD regions, would make the comparison with offline planning more meaningful. Larger steps are the continuous version of BA* that we started in parallel, tests with sensor noise, a learned baseline \citep{jonnarth2024learning}, energy constraints, and multi-robot coverage.

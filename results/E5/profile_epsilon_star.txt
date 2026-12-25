@@ -1,0 +1,48 @@
+         80347028 function calls in 34.277 seconds
+
+   Ordered by: cumulative time
+   List reduced from 122 to 40 due to restriction <40>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000   34.278   34.278 D:\CS\AA\OCPP_Grid\OCPP_Grid\experiments\methods.py:50(<lambda>)
+        1    0.029    0.029   34.278   34.278 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\epsilon_star\epsilon_star.py:45(run)
+     1326    0.011    0.000   26.741    0.020 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\epsilon_star\etm.py:56(delta)
+     1317    0.014    0.000   17.444    0.013 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\epsilon_star\waypoint.py:39(waypoint_level0)
+    28171    4.563    0.000   17.429    0.001 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:65(line_of_sight)
+     1317    0.046    0.000   17.319    0.013 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\epsilon_star\waypoint.py:18(computing_set_0)
+    26855    0.047    0.000   17.087    0.001 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\epsilon_star\waypoint.py:6(directly_reachable)
+ 14995130    6.130    0.000    9.330    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:37(cell_at)
+     1318    0.015    0.000    9.256    0.007 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\epsilon_star\maps.py:102(add_obstacles)
+      156    0.831    0.005    9.226    0.059 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\epsilon_star\maps.py:116(flood_fill)
+  1908213    1.410    0.000    8.314    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\astar.py:27(neighbors)
+  3442784    1.227    0.000    6.858    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\epsilon_star\maps.py:117(blocked)
+     1335    0.018    0.000    6.818    0.005 D:\CS\AA\OCPP_Grid\OCPP_Grid\robot\robot.py:45(lidar)
+     1335    0.004    0.000    6.798    0.005 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\simulator.py:168(lidar)
+     1335    0.078    0.000    6.793    0.005 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\simulator.py:180(_scan)
+     1318    0.009    0.000    6.766    0.005 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\epsilon_star\epsilon_star.py:90(_obstacles)
+    64080    1.587    0.000    6.665    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\simulator.py:159(_visible)
+  3459107    1.385    0.000    5.665    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\epsilon_star\maps.py:95(is_blocked)
+  3726613    3.856    0.000    4.720    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\epsilon_star\maps.py:48(label_at)
+  1314895    3.089    0.000    4.689    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:46(circle_points)
+ 29990260    3.200    0.000    3.200    0.000 {built-in method math.floor}
+  1691558    0.529    0.000    1.910    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\simulator.py:107(_blocked)
+    93571    1.544    0.000    1.676    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:59(sample_segment)
+ 10527896    1.603    0.000    1.603    0.000 {method 'append' of 'list' objects}
+  1745582    1.013    0.000    1.431    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\workspace.py:23(is_obstacle)
+  3797772    0.880    0.000    0.880    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\epsilon_star\maps.py:44(in_map)
+     1316    0.003    0.000    0.460    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\robot\robot.py:30(go_to)
+     1316    0.004    0.000    0.457    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\simulator.py:110(drive)
+     1316    0.016    0.000    0.452    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\simulator.py:125(_drive)
+  1745582    0.418    0.000    0.418    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\workspace.py:19(in_bounds)
+   158986    0.067    0.000    0.340    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\epsilon_star\maps.py:92(is_obstacle)
+   105393    0.081    0.000    0.242    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\epsilon_star\maps.py:63(potential0)
+     1299    0.004    0.000    0.135    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\epsilon_star\epsilon_star.py:93(_next_step)
+     1299    0.039    0.000    0.130    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\astar.py:47(astar)
+    94874    0.048    0.000    0.106    0.000 {built-in method builtins.max}
+   386111    0.096    0.000    0.096    0.000 {method 'add' of 'set' objects}
+   120014    0.048    0.000    0.088    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:17(distance)
+    24742    0.010    0.000    0.059    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\epsilon_star\waypoint.py:42(<genexpr>)
+     1316    0.002    0.000    0.053    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\epsilon_star\waypoint.py:35(pick_by_cost)
+     1316    0.007    0.000    0.052    0.000 {built-in method builtins.min}
+
+

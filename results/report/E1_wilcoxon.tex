@@ -1,0 +1,42 @@
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{llllllll}
+\toprule
+metric & method\_a & method\_b & instances & median\_a & median\_b & a\_smaller\_in & p\_value \\
+\midrule
+path\_length & ba\_star & epsilon\_star & 200 & 1409.3125 & 1517.4949 & 0.8450 & 1.7e-26 \\
+path\_length & ba\_star & c\_star & 200 & 1409.3125 & 1425.2236 & 0.5850 & 0.0123 \\
+path\_length & ba\_star & offline\_bcd & 500 & 1406.3142 & 1399.2777 & 0.4580 & 0.0005 \\
+path\_length & epsilon\_star & c\_star & 200 & 1517.4949 & 1425.2236 & 0.2200 & 5.7e-22 \\
+path\_length & epsilon\_star & offline\_bcd & 200 & 1517.4949 & 1397.8274 & 0.1300 & 1.4e-27 \\
+path\_length & c\_star & offline\_bcd & 200 & 1425.2236 & 1397.8274 & 0.3500 & 1.8e-07 \\
+turns & ba\_star & epsilon\_star & 200 & 219.0000 & 348.7500 & 1.0000 & 1.4e-34 \\
+turns & ba\_star & c\_star & 200 & 219.0000 & 224.5000 & 0.7050 & 7.8e-13 \\
+turns & ba\_star & offline\_bcd & 500 & 219.0000 & 200.0000 & 0.0160 & 5.8e-82 \\
+turns & epsilon\_star & c\_star & 200 & 348.7500 & 224.5000 & 0.0000 & 1.4e-34 \\
+turns & epsilon\_star & offline\_bcd & 200 & 348.7500 & 200.5000 & 0.0000 & 1.4e-34 \\
+turns & c\_star & offline\_bcd & 200 & 224.5000 & 200.5000 & 0.0000 & 1.4e-34 \\
+overlap & ba\_star & epsilon\_star & 200 & 0.1121 & 0.1512 & 0.6850 & 4.7e-14 \\
+overlap & ba\_star & c\_star & 200 & 0.1121 & 0.1109 & 0.4350 & 0.0215 \\
+overlap & ba\_star & offline\_bcd & 500 & 0.1121 & 0.1069 & 0.4180 & 3.9e-07 \\
+overlap & epsilon\_star & c\_star & 200 & 0.1512 & 0.1109 & 0.3100 & 1.5e-14 \\
+overlap & epsilon\_star & offline\_bcd & 200 & 0.1512 & 0.1051 & 0.3000 & 6.9e-17 \\
+overlap & c\_star & offline\_bcd & 200 & 0.1109 & 0.1051 & 0.4850 & 0.4518 \\
+completion\_time\_s & ba\_star & epsilon\_star & 200 & 1862.3923 & 2064.8823 & 0.9400 & 4.7e-33 \\
+completion\_time\_s & ba\_star & c\_star & 200 & 1862.3923 & 1890.5988 & 0.6550 & 8.3e-07 \\
+completion\_time\_s & ba\_star & offline\_bcd & 500 & 1863.0176 & 1847.8025 & 0.3920 & 2.0e-11 \\
+completion\_time\_s & epsilon\_star & c\_star & 200 & 2064.8823 & 1890.5988 & 0.1000 & 9.1e-32 \\
+completion\_time\_s & epsilon\_star & offline\_bcd & 200 & 2064.8823 & 1845.1499 & 0.0550 & 9.5e-34 \\
+completion\_time\_s & c\_star & offline\_bcd & 200 & 1890.5988 & 1845.1499 & 0.2200 & 1.9e-18 \\
+computation\_time\_s & ba\_star & epsilon\_star & 200 & 0.2200 & 17.5554 & 1.0000 & 1.4e-34 \\
+computation\_time\_s & ba\_star & c\_star & 200 & 0.2200 & 0.5615 & 0.9900 & 2.6e-34 \\
+computation\_time\_s & ba\_star & offline\_bcd & 500 & 0.2213 & 0.7762 & 0.9960 & 1.7e-83 \\
+computation\_time\_s & epsilon\_star & c\_star & 200 & 17.5554 & 0.5615 & 0.0000 & 1.4e-34 \\
+computation\_time\_s & epsilon\_star & offline\_bcd & 200 & 17.5554 & 0.7818 & 0.0000 & 1.4e-34 \\
+computation\_time\_s & c\_star & offline\_bcd & 200 & 0.5615 & 0.7818 & 0.8750 & 1.2e-27 \\
+\bottomrule
+\end{tabular}
+\caption{E1: paired Wilcoxon signed-rank tests (per-instance medians)}
+\label{tab:E1_wilcoxon}
+\end{table}

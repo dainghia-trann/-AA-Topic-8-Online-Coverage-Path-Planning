@@ -1,0 +1,85 @@
+\section{Extensions and improvements}
+\label{sec:extensions}
+
+The minimum requirements of the topic are an online boustrophedon method with backtracking and a simplified $\varepsilon^*$. Beyond them, the project adds a third online method (C*), four ablations that switch one design choice at a time (E6), a study of the sensing range (E11), and faster versions of two routines that made the experiments feasible. E6 and E11 use the 33 main maps with 20\,\% obstacles and the bottom-left start, with 30 seeds for the randomized methods.
+
+\subsection{A third online method: C*}
+
+Reproducing C* is listed as an extension of Topic~8. Our grid version follows the sampling, graph, pruning, goal selection, dead-end escape and hole tours of the paper (\cref{sec:algorithms}). The results of \cref{sec:experiments} show that the extension is worthwhile. C* reaches path lengths within about 1\,\% of BA*, it covered every cell in all 15{,}420 of its runs (variants included), and its longest planning step stays short on large maps.
+
+\subsection{Ablations (E6)}
+
+An ablation replaces one part of a method and keeps everything else, so a change in the result can be attributed to that part. \Cref{tab:e6,fig:e6} show the four ablations.
+
+\input{tables/e6}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{e6_ablations.pdf}
+\caption{E6: paired change caused by each variant. One point per map; black lines show the median. Negative values mean that the variant is better.}
+\label{fig:e6}
+\end{figure}
+
+\paragraph{BA*: path-based cost.} By default, BA* picks the backtracking point with the smallest straight-line distance. The paper also proposes the length of the actual smoothed path (Eq.~9). This choice is shorter on 19 of 33 maps, equal on 5 and longer on 9. The difference is significant ($p=0.007$), but the typical gain is tiny: the median change is $-0.1\,\%$, and the best case is $-5.9\,\%$. The cost is high, because an A* search is needed for every candidate point. The computation time rises from 0.22\,s to 15.96\,s, about 70 times. A better local choice also does not guarantee a shorter total path, which explains the nine maps where it is worse. We conclude that the straight-line distance is the better default. A compromise would be to compute the true path only for the few closest candidates.
+
+\paragraph{$\varepsilon^*$: A* escapes instead of Bug2.} This is the most important ablation. $\varepsilon^*$ reaches its escape waypoints with Bug2 \citep{lumelsky1987path}, as in its paper \citep{song2018epsilonstar,ng2007performance}, which needs only the current scan. When an A* path on the robot's own map is used instead, the path becomes 6.7\,\% shorter (median; up to 28.7\,\%), the overlap falls from 16.0\,\% to 7.3\,\%, and all 990 runs are complete, compared with 49 incomplete runs for Bug2. It even computes slightly faster.
+
+This changes the ranking. With A* escapes, $\varepsilon^*$ has a median ratio of 1.094 on these maps. That is slightly shorter than BA* (1.101, $p=0.022$) and C* (1.114, $p=0.017$) and not significantly different from the offline reference (1.096, $p=0.201$; Wilcoxon tests without correction). The potential field itself is therefore a good coverage strategy, and the weak results of $\varepsilon^*$ in \cref{sec:experiments} come from the navigator. Two disadvantages remain: it still makes about 40\,\% more turns than BA*, so BA* keeps a shorter completion time, and it still needs about 70 times more computation. The change is also not free in terms of assumptions, because A* needs the map that the robot has built, while Bug2 works without one. Since $\varepsilon^*$ keeps such a map anyway, we recommend A*.
+
+\paragraph{C*: pruning.} The paper introduces pruning to keep the graph small. In our version it does much more. Without pruning the graph has 1{,}266 nodes instead of 239 (medians), as expected, but the path also becomes 21.5\,\% longer, on every one of the 33 maps, and the overlap rises from 10.9\,\% to 32.4\,\%. The likely reason is the goal selection. When several open neighbours exist on a side lap, C* picks one at random. Pruning removes most of these candidates, so the robot usually enters a lap at its end. Without pruning it often enters in the middle, splits the lap in two parts, and has to come back for the rest. The computation time hardly changes (0.51\,s to 0.56\,s), so the benefit of pruning in our setting is the shorter path and not the speed.
+
+\paragraph{C*: hole tours.} Switching off the hole tours changes nothing on 28 of 33 maps, and the overall difference is not significant ($p=0.138$). On our maps only 17\,\% of the C* runs contain a hole tour at all. A tour is started only if an enclosed area is completely known, and with a lidar range of three cells only small areas are. Our maps thus give no evidence for or against hole tours in the setting of the paper, where the sensor sees much farther.
+
+\subsection{Sensing range (E11)}
+
+\input{tables/e11}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{e11_lidar.pdf}
+\caption{E11: effect of the lidar range on path length, overlap and computation time. Lines show medians over maps and bands the quartiles.}
+\label{fig:e11}
+\end{figure}
+
+The three methods depend on the sensor in very different ways (\cref{tab:e11,fig:e11}).
+
+\textbf{BA*} drives exactly the same paths with a range of 1, 3 and 5 cells. Its decisions use only the eight neighbours of a cell, and all of them are visible with a range of one. A better sensor brings no benefit; it only costs a little time for processing more readings.
+
+\textbf{$\varepsilon^*$} shows no significant change either ($p>0.19$). Its window has a half-size of three cells, so it cannot use a longer range for its next move.
+
+\textbf{C*} needs to see ahead. With a range of one cell its path is 28.5\,\% longer than with three cells (median over maps), and the overlap rises from 10.9\,\% to 40.1\,\%. The mechanism is probably the same as without pruning. With range 1 almost every new cell touches unknown space, so almost no node can be pruned at the moment of the decision. The robot chooses among several candidates at random, leaves single cells behind, and collects them later: the safety net is needed in every run (median 24 cells), but only in 56\,\% of the runs at range 3. A range of five cells brings no further gain ($p=0.433$). For C* on such maps, a range of three cells is therefore enough.
+
+\Cref{fig:run-cstar} shows the effect during a run. When half of the cells are covered, the robot with range 1 has left several small white areas behind it, inside the part that it has already crossed, and has driven 863 cells instead of 661. Without pruning, the robot has driven 847 cells at the same point.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{run_c_star_variants.pdf}
+\caption{C* at 50\,\% coverage on the same main map: default, lidar range 1, and pruning switched off. White cells inside the crossed area have been seen but not covered. For each version the run closest to the median length over 30 seeds is shown.}
+\label{fig:run-cstar}
+\end{figure}
+
+This gives a simple rule for choosing a method. With a contact sensor or a very short lidar, BA* is preferable. From a range of about three cells, BA* and C* give paths of similar length.
+
+\subsection{Runtime engineering}
+
+Profiling during development showed that the time was not spent where we expected. We assumed that A* would dominate. Instead, most of the time went into one line-of-sight routine that is used by the window of $\varepsilon^*$ and by the path smoothing of BA*. Two changes followed. The dictionary open list of A* was replaced by a binary heap, which returns identical paths and changed the time of BA* only slightly (60.1\,s to 56.8\,s on one $80\times80$ map with the path-based cost). The line-of-sight routine was rewritten so that it tests each cell only once. It gives identical answers on 36{,}000 random segments and leads to the speed-ups in \cref{tab:speedup}. The largest gain is for $\varepsilon^*$, by a factor of 4 to 6. Without it, the experiments would have taken several times longer. E5 shows that the routine still takes about two thirds of the algorithm time of $\varepsilon^*$, so it remains the first target for further work.
+
+\begin{table}[ht]
+\centering
+\caption{Single runs on one scaling map per size before and after the line-of-sight optimisation (2-core Linux machine).}
+\label{tab:speedup}
+\small
+\begin{tabular}{lrr}
+\toprule
+Run & Before & After \\
+\midrule
+$\varepsilon^*$, $20\times20$ & 7.6 s & 1.2 s \\
+$\varepsilon^*$, $40\times40$ & 40 s & 9.2 s \\
+$\varepsilon^*$, $80\times80$ & $>6$ min (stopped) & 82 s \\
+BA*, A*-based cost, $40\times40$ & 25 s & 15.6 s \\
+BA*, Euclidean cost, $40\times40$ & 1.2 s & 0.78 s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Summary of the extensions}
+
+Two of the design choices we tested have a large effect: the navigator of $\varepsilon^*$ and the pruning of C*. Two have almost none on our maps: the path-based cost of BA* and the hole tours of C*. Both important choices affect the same thing: they decide how the robot leaves the regular sweep and how it returns to it.

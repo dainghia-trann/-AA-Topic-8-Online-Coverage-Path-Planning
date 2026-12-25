@@ -1,0 +1,62 @@
+\section{Problem formulation and complexity}
+\label{sec:problem}
+
+\subsection{Environment, robot and sensor}
+
+The environment is a rectangular occupancy grid of $W \times H$ cells. Each cell $c=(x,y)$ is either free or an obstacle, and every cell outside the grid counts as an obstacle. One cell has the size of the robot's diameter; with the robot we have in mind this is $0.35$\,m. Let $F$ be the set of free cells and $s \in F$ the start cell.
+
+The robot is a disc of radius $0.49$ cells. It drives along straight segments between cell centres, in any of the eight neighbouring directions or at any other angle. A segment is legal when the disc does not touch an obstacle cell anywhere along it, which in particular forbids cutting the corner of an obstacle on a diagonal step. The robot covers every cell that its centre passes through.
+
+The \emph{reachable set} $R \subseteq F$ is the set of free cells the robot can reach from $s$ by legal segments. Although the robot may move diagonally or at any angle, $R$ is exactly the set of free cells connected to $s$ by steps to the north, south, east or west. Along a legal segment the robot's centre passes from one cell to the next either through a shared edge, or exactly through a shared corner; in the second case the disc, of radius $0.49$, overlaps all four cells around that corner, so all four must be free and an edge-connected detour exists. Hence no legal motion, diagonal or not, reaches a cell outside the edge-connected region of $s$, and every cell of that region is reached by north, south, east and west steps. We therefore compute $R$ with a breadth-first search over edge-adjacent free cells. It carries a lidar of range $r$ cells: at its current cell it observes every cell of the $(2r+1)\times(2r+1)$ square around it as free, obstacle, or unknown when the cell is hidden behind an obstacle. The robot is never told the map. What a method knows besides its own scans depends on the method, as in the papers:
+\begin{itemize}
+\item BA* and C* know only their position relative to the start: the robot starts at $(0,0)$ of its own frame and is told neither its true position nor the size of the area.
+\item $\varepsilon^*$ is given its true position and the size $W\times H$ of the area, because its multi-resolution potential maps are arrays over the whole area; the $\varepsilon^*$ paper likewise assumes a known, bounded search area \citep{song2018epsilonstar}. The absolute position by itself carries no information (the two frames differ only by a translation), but knowing where the area ends does: $\varepsilon^*$ never has to discover the outer boundary.
+\item The offline reference (\cref{sec:bcd}) knows the whole map by definition.
+\end{itemize}
+This difference in prior knowledge favours $\varepsilon^*$ slightly and is kept in mind when its results are compared with the others (\cref{sec:conclusion}).
+
+\subsection{Coverage path planning}
+
+\begin{definition}[Coverage path]
+A path is a sequence of cells $P = (p_0, p_1, \dots, p_m)$ with $p_0 = s$ in which every segment $p_{i-1}p_i$ is legal. The set of covered cells $C(P)$ is the set of cells crossed by the robot's centre. $P$ is a \emph{complete coverage path} if $R \subseteq C(P)$.
+\end{definition}
+
+The length of $P$ is $L(P)=\sum_{i=1}^{m}\lVert p_i-p_{i-1}\rVert_2$, measured in cells. The objective is to find a complete coverage path of minimum length; the number of turns and the total time are secondary objectives.
+
+\paragraph{Offline version.}
+If the map is known, revisits are allowed, and every step covers one cell, a shortest complete coverage path is a shortest Hamiltonian path in the metric closure of the grid graph on $R$, where the distance between two cells is the length of the shortest legal path between them. In other words, it is a travelling salesman path over the cells of $R$ with shortest-path distances.
+
+\begin{proposition}
+The offline problem, with steps restricted to the eight neighbouring cells, is NP-hard.
+\end{proposition}
+\noindent\emph{Proof sketch.} Deciding whether a grid graph has a Hamiltonian path is NP-complete~\cite{itai1982hamilton}. Let $G$ be a grid graph, that is, a finite set of cells in which two cells are joined when they share a side. We may assume that $G$ is connected, since otherwise it has no Hamiltonian path. Build a map whose free cells are exactly the vertices of $G$, so that $R = V(G)$ for every start cell $s$. A complete coverage path must enter the other $|R|-1$ cells, and each step enters at most one cell and has length at least $1$, so its length is at least $|R|-1$. Equality holds exactly when there are $|R|-1$ steps, all of length $1$, and each enters a new cell. Diagonal steps have length $\sqrt{2}$ and therefore cannot occur. Such a path is a Hamiltonian path of $G$ starting at $s$, and conversely. Solving the problem for each of the $|V(G)|$ start cells thus decides whether $G$ has a Hamiltonian path. The closely related milling and lawn-mowing problems are NP-hard as well~\cite{arkin2000approximation}.\qed
+
+\subsection{Online setting and competitive ratio}
+
+In the online version the robot only knows the cells its lidar has seen. An online algorithm $A$ produces a path $P_A$ step by step and must decide each step from the information gathered so far. We compare it with the best offline path $P^*$ on the same map and start:
+\begin{equation}
+\rho_A = \max_{\text{maps, starts}} \frac{L(P_A)}{L(P^*)} .
+\end{equation}
+Since $P^*$ is NP-hard to compute, we use two references in the experiments. The first is $|R|-1$, the smallest possible length when every step goes to a neighbouring cell. Segments at other angles can cross several cells and be slightly shorter, so for them $|R|-1$ is a reference value and not a strict bound; the strict bound is $L(P^*) \ge (|R|-1)/\sqrt{2}$. The second is the length of an offline boustrophedon decomposition (\cref{sec:bcd}), which is an upper bound on $L(P^*)$.
+
+\subsection{Metrics}
+\label{sec:metrics}
+
+All metrics are computed by the simulator, which holds the true map and records every move. The algorithms cannot influence them. Let $N=|R|$.
+
+\begin{itemize}
+\item \textbf{Coverage rate} $= |C(P)\cap R|/N$. The simulator also logs the pair (path length so far, covered cells so far) after every move, which gives the \textbf{coverage-over-time} curve.
+\item \textbf{Path length} $L(P)$ in cells, equal to robot diameters.
+\item \textbf{Turns}: the number of heading changes. Because a $45^\circ$ correction and a U-turn should not weigh the same, we also report the \textbf{total turning angle} $\Theta=\sum |\Delta\theta_i|$ in degrees.
+\item \textbf{Overlap}: with $e(c)$ the number of times the robot's centre entered cell $c$ (the start counts once),
+\begin{equation}
+\text{overlap} = \frac{\sum_{c} e(c) - |C(P)|}{|C(P)|}.
+\end{equation}
+\item \textbf{Completion time and energy} come from a simple motion model with cell size $\ell=0.35$\,m, speed $v=0.3$\,m/s, turning speed $\omega=90^\circ$/s and energy weights $a=1$ per metre and $b=0.01$ per degree:
+\begin{equation}
+T = \frac{L\,\ell}{v} + \frac{\Theta}{\omega}, \qquad E = a\,L\,\ell + b\,\Theta .
+\end{equation}
+These constants are assumed values; since the same model is applied to every method, the comparison stays fair.
+\item \textbf{Computation time} is the time the algorithm spends deciding. The simulator measures the time between its own calls (moves and scans), so the simulator's work is excluded. One \emph{step} is one straight segment; we report the total and the median and maximum \textbf{time per step}.
+\item \textbf{Peak memory} is measured with Python's \texttt{tracemalloc} in a separate, identical run, because the tracer slows the program down too much to share a run with the timing.
+\end{itemize}

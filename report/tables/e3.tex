@@ -1,0 +1,21 @@
+\begin{table}[ht]
+\centering
+\caption{E3, indoor maps: median [first quartile, third quartile] over 100 maps, bottom-left start, 30 seeds for $\varepsilon^*$ and C*.}
+\label{tab:e3}
+\footnotesize
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{lcccc}
+\toprule
+Metric & BA* & $\varepsilon^*$ & C* & Offline BCD \\
+\midrule
+Complete runs (\%) & 100.0 & 87.2 & 100.0 & 100.0 \\
+Lowest coverage (\%) & 100.0 & 72.1 & 100.0 & 100.0 \\
+Path length / $(N-1)$ & 1.118 [1.091, 1.147] & 1.275 [1.157, 1.430] & 1.106 [1.068, 1.146] & 1.104 [1.076, 1.128] \\
+Turns & 178 [130, 243] & 289 [201, 387] & 176 [132, 238] & 166 [125, 236] \\
+Overlap (\%) & 12.7 [9.6, 15.8] & 26.2 [14.6, 42.1] & 10.3 [6.6, 14.2] & 11.0 [8.0, 13.8] \\
+Completion time (s) & 1{,}573 [1{,}121, 2{,}136] & 1{,}850 [1{,}300, 2{,}612] & 1{,}580 [1{,}119, 2{,}083] & 1{,}580 [1{,}100, 2{,}081] \\
+Energy (units) & 576 [395, 775] & 710 [510, 1{,}022] & 580 [408, 780] & 566 [390, 759] \\
+Computation (s) & 0.15 [0.09, 0.28] & 13.51 [8.12, 23.20] & 0.29 [0.18, 0.47] & 0.29 [0.17, 0.52] \\
+\bottomrule
+\end{tabular}
+\end{table}

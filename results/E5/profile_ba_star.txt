@@ -1,0 +1,48 @@
+         16407822 function calls in 4.821 seconds
+
+   Ordered by: cumulative time
+   List reduced from 74 to 40 due to restriction <40>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    4.821    4.821 D:\CS\AA\OCPP_Grid\OCPP_Grid\experiments\methods.py:44(<lambda>)
+        1    0.000    0.000    4.821    4.821 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\ba_star\ba_star.py:33(run)
+       11    0.002    0.000    4.616    0.420 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\ba_star\bm.py:24(boustrophedon_motion)
+     1288    0.003    0.000    4.330    0.003 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\ba_star\bm.py:11(sense_and_cover)
+     1288    0.008    0.000    4.320    0.003 D:\CS\AA\OCPP_Grid\OCPP_Grid\robot\robot.py:45(lidar)
+     1288    0.001    0.000    4.312    0.003 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\simulator.py:168(lidar)
+     1288    0.040    0.000    4.311    0.003 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\simulator.py:180(_scan)
+    61824    1.019    0.000    4.240    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\simulator.py:159(_visible)
+  3410868    0.973    0.000    1.458    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:37(cell_at)
+  1641478    0.350    0.000    1.234    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\simulator.py:107(_blocked)
+  1693861    0.630    0.000    0.916    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\workspace.py:23(is_obstacle)
+    64569    0.658    0.000    0.704    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:59(sample_segment)
+  6821736    0.485    0.000    0.485    0.000 {built-in method math.floor}
+     1450    0.086    0.000    0.334    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:65(line_of_sight)
+     1295    0.001    0.000    0.299    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\robot\robot.py:30(go_to)
+     1295    0.001    0.000    0.297    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\simulator.py:110(drive)
+     1295    0.006    0.000    0.295    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\simulator.py:125(_drive)
+  1693861    0.287    0.000    0.287    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\workspace.py:19(in_bounds)
+     1277    0.001    0.000    0.278    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\robot\robot.py:41(move)
+       11    0.002    0.000    0.100    0.009 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\ba_star\backtracking.py:29(backtracking_list)
+     8645    0.003    0.000    0.096    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\ba_star\backtracking.py:24(mu)
+     8645    0.008    0.000    0.093    0.000 {built-in method builtins.sum}
+    36876    0.058    0.000    0.090    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:46(circle_points)
+    60515    0.014    0.000    0.085    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\ba_star\backtracking.py:26(<genexpr>)
+       10    0.000    0.000    0.075    0.008 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\ba_star\astar_spt.py:6(smooth_path)
+    51870    0.021    0.000    0.071    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\ba_star\backtracking.py:19(b)
+    53988    0.025    0.000    0.044    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\ba_star\tiling_model.py:45(is_free)
+   300312    0.033    0.000    0.033    0.000 {method 'append' of 'list' objects}
+    68551    0.017    0.000    0.028    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:17(distance)
+     1295    0.007    0.000    0.026    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:90(cells_on_segment)
+       10    0.000    0.000    0.021    0.002 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\path_following.py:4(follow)
+    58587    0.012    0.000    0.012    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\ba_star\tiling_model.py:39(is_covered)
+    64569    0.012    0.000    0.012    0.000 {built-in method builtins.max}
+    68551    0.011    0.000    0.011    0.000 {built-in method math.hypot}
+    56280    0.009    0.000    0.009    0.000 {method 'get' of 'dict' objects}
+       10    0.002    0.000    0.008    0.001 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\astar.py:47(astar)
+    64569    0.008    0.000    0.008    0.000 {built-in method math.ceil}
+    52756    0.008    0.000    0.008    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\ba_star\tiling_model.py:19(neighbor)
+     1288    0.006    0.000    0.006    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\ba_star\tiling_model.py:29(update)
+     1288    0.001    0.000    0.004    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\ba_star\bm.py:17(first_available_direction)
+
+

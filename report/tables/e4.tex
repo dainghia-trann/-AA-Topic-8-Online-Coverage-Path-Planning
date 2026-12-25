@@ -1,0 +1,24 @@
+\begin{table}[ht]
+\centering
+\caption{E4: median computation time and peak memory per map size, and the slope of a log--log fit against $N$ (one point per map; bootstrap interval over maps within each size).}
+\label{tab:e4}
+\small
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{lrrrrrc}
+\toprule
+& $10^2$ & $20^2$ & $40^2$ & $80^2$ & $160^2$ & Slope [95\,\% CI] \\
+\midrule
+\multicolumn{7}{l}{\emph{Computation time per run (s)}} \\
+BA* & 0.008 & 0.039 & 0.193 & 0.817 & 3.6 & 1.10 [1.07, 1.13] \\
+$\varepsilon^*$ & 0.276 & 1.9 & 13.3 & 93.2 & 715.6 & 1.41 [1.41, 1.42] \\
+C* & 0.021 & 0.104 & 0.452 & 1.7 & 7.0 & 1.04 [1.03, 1.06] \\
+Offline BCD & 0.017 & 0.113 & 0.689 & 3.5 & 16.6 & 1.24 [1.21, 1.27] \\
+\addlinespace
+\multicolumn{7}{l}{\emph{Peak memory (MB)}} \\
+BA* & 0.035 & 0.243 & 0.919 & 3.8 & 15.2 & 1.07 [1.07, 1.07] \\
+$\varepsilon^*$ & 0.038 & 0.223 & 0.881 & 4.0 & 16.7 & 1.09 [1.08, 1.09] \\
+C* & 0.085 & 0.396 & 1.3 & 4.5 & 17.5 & 0.93 [0.92, 0.94] \\
+Offline BCD & 0.054 & 0.288 & 1.4 & 6.0 & 24.3 & 1.10 [1.10, 1.10] \\
+\bottomrule
+\end{tabular}
+\end{table}

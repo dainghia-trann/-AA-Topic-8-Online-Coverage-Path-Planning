@@ -1,0 +1,78 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------
+% Packages
+% ---------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\usepackage{subcaption}
+
+\hypersetup{colorlinks=true, linkcolor=blue!50!black, citecolor=green!40!black, urlcolor=blue!60!black}
+
+% Placeholders for content that is not ready yet (shown in red).
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\tbd}{\textcolor{red}{--}}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+
+\graphicspath{{figures/}}
+
+% ---------------------------------------------------------------
+% Title
+% ---------------------------------------------------------------
+\title{\textbf{Online Coverage Path Planning in Unknown Environments}\\[0.4em]
+\large Advanced Algorithms --- Course Project, Topic 8\\[0.2em]
+\normalsize Reproduction of BA* and comparison with $\varepsilon^*$ and C* on a common grid simulator}
+
+\author{
+\begin{tabular}{l@{\hspace{2em}}l}
+Tran Dai Nghia      & 2670337 \\
+Nguyen Doan Phuc An & 2670249 \\
+Phan Nhat Minh      & 2670326
+\end{tabular}\\[2.2em]
+\normalsize MSc in Computer Science\\
+\normalsize Faculty of Computer Science and Engineering\\
+\normalsize Ho Chi Minh City University of Technology (HCMUT)
+}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A cleaning or inspection robot that enters an unknown building has to discover the free space and cover it at the same time. We study this online complete coverage path planning problem on occupancy grids. We reproduce BA*, an online method that combines boustrophedon motions with A* backtracking, and implement two more recent online planners, $\varepsilon^*$ and C*, together with an offline boustrophedon cellular decomposition as a reference. All methods run on the same simulator, robot and lidar model and are measured with the same code. We define the problem formally, argue its hardness, analyse correctness and complexity of each method, and compare the methods in 32{,}265 runs on 318 maps (random, indoor floor plans from HouseExpo, scaling, tiny and comb-shaped). On random maps, the median paths of BA* and C* are 10\,\% and 12\,\% longer than the reference value of one step per new cell, close to the offline reference (10\,\%), while $\varepsilon^*$ with Bug2 escapes needs 18\,\%. Replacing Bug2 by A* removes this gap in our ablation. Complete coverage is not guaranteed in practice: BA* stopped early in 11 of 500 indoor runs, and our $\varepsilon^*$ missed cells in 12.8\,\% of them, whereas C*, with an added safety net, was complete in every run.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\input{sections/01_introduction}
+\input{sections/02_problem}
+\input{sections/03_algorithms}
+\input{sections/04_analysis}
+\input{sections/05_experiments}
+\input{sections/06_extensions}
+\input{sections/07_conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{sections/appendix}
+
+\end{document}

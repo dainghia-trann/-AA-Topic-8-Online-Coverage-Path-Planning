@@ -1,0 +1,74 @@
+\section{Team organisation, AI use and reproducibility}
+\label{app:team}
+
+\subsection*{Task split and contributions}
+\Cref{tab:code-split} lists the main owner of each part of the code, and \cref{tab:video-split} lists who presents each segment of the video. The video segments follow the sections of this report.
+
+\begin{table}[ht]
+\centering
+\caption{Code: main owner of each part. Percentages are agreed and confirmed by all members.}
+\label{tab:code-split}
+\small
+\begin{tabular}{lll}
+\toprule
+Part & Report section & Owner \\
+\midrule
+Framework and simulator & \cref{sec:algorithms} & Tran Dai Nghia \\
+BA* & \cref{sec:algorithms,sec:analysis} & Tran Dai Nghia \\
+Offline BCD & \cref{sec:algorithms,sec:analysis} & Tran Dai Nghia \\
+\addlinespace
+$\varepsilon^*$ & \cref{sec:algorithms,sec:analysis} & Phan Nhat Minh \\
+Evaluation (metrics) & \cref{sec:problem} & Phan Nhat Minh \\
+Analysis (statistics) & \cref{sec:experiments} & Phan Nhat Minh \\
+\addlinespace
+C* & \cref{sec:algorithms,sec:analysis} & Nguyen Doan Phuc An \\
+Offline optimal solver & \cref{sec:analysis} & Nguyen Doan Phuc An \\
+Experiments & \cref{sec:experiments} & Nguyen Doan Phuc An \\
+\midrule
+Contribution (\%) & \multicolumn{2}{l}{Nghia: 33.33\,\%, Minh: 33.33\,\%, An: 33.33\,\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Video: presenter of each segment.}
+\label{tab:video-split}
+\small
+\begin{tabular}{cll}
+\toprule
+Segment & Content & Presenter \\
+\midrule
+1 & Introduction & Phan Nhat Minh \\
+2 & Problem formulation and complexity & Phan Nhat Minh \\
+\addlinespace
+3 & Algorithms and implementation & Tran Dai Nghia \\
+4 & Algorithm analysis & Tran Dai Nghia \\
+\addlinespace
+5 & Experiments & Nguyen Doan Phuc An \\
+6 & Extensions and improvements & Nguyen Doan Phuc An \\
+7 & Conclusion and limitations & Nguyen Doan Phuc An \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Declaration of AI use}
+We used Claude (Anthropic) as a coding assistant and for explanations of the papers and of statistical methods. It helped write and test parts of the simulator, the algorithms and the experiment scripts, and it drafted the structure of this report. It also analysed the results of the experiments, investigated why some runs were incomplete, made the tables and figures of \cref{sec:experiments,sec:extensions} and the images of runs in \cref{sec:algorithms}, and drafted the text of \cref{sec:experiments,sec:extensions,sec:conclusion}, the abstract and parts of \cref{sec:intro,sec:algorithms,sec:analysis}. Every member has read and can explain the code, proofs and analysis of the part they present.
+
+\subsection*{Reproducibility}
+The code is in the OCPP\_Grid repository:
+
+\noindent{\footnotesize\url{https://github.com/dainghia-trann/-AA-Topic-8-Online-Coverage-Path-Planning}}
+
+\noindent It requires Python 3.10 or newer and the packages in \texttt{requirements.txt}. The following scripts, run from the project root, rebuild the inputs and single runs:
+\begin{itemize}
+\item \texttt{python -m experiments.make\_random\_maps}: random maps (main, scaling, tiny sets, with the seeds of \cref{tab:mapsets});
+\item \texttt{python -m experiments.select\_houseexpo\_maps}: the 100 indoor maps; the chosen house identifiers are stored in \texttt{maps/indoor/ids.txt};
+\item \texttt{python -m experiments.make\_starts}: the five start positions per map (\texttt{starts.csv} in each map folder);
+\item \texttt{run\_ba\_star}, \texttt{run\_epsilon\_star}, \texttt{run\_c\_star}, \texttt{run\_offline\_bcd}: one run with metrics and a figure;
+\item \texttt{python -m experiments.make\_adversarial\_maps}: the comb maps;
+\item \texttt{python -m experiments.batch E1} (and E3, E4, E6, E7, E8, E11): runs all jobs of an experiment in parallel and saves one row per run in \texttt{results/<experiment>/runs.csv}, together with the hardware and library versions; an interrupted experiment continues where it stopped;
+\item \texttt{python -m experiments.exact\_optimum} and \texttt{python -m experiments.profile\_methods}: the exact optimum for E7 and the profiles for E5;
+\item \texttt{python -m analysis.analyze all}: medians, quartiles, Wilcoxon tests and basic figures from the saved runs. The tables, figures and images of runs in this report were made from the same files and the same code with additional scripts.
+\end{itemize}
+The unit tests (\texttt{pytest}) cover the simulator, the metrics, every algorithm and the map tools.
