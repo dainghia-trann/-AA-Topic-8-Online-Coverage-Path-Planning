@@ -1,0 +1,56 @@
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{Problem statement}
+
+Robotic vacuum cleaners, lawn mowers and inspection robots share one task: they must pass over every reachable point of an area. When the map is known in advance this is the classical coverage path planning problem, and a planner can compute the whole route before the robot moves. In practice the robot is often placed in a room it has never seen. It must then explore and cover at the same time, deciding every move from what its sensor has revealed so far. This is \emph{online} coverage path planning (OCPP), the subject of this project (Topic~8 of the course).
+
+The online setting changes what a good algorithm looks like. An offline planner can choose the best order in which to sweep the regions of a map. An online planner cannot: it only learns about a dead end when it reaches it, and every region it leaves behind has to be revisited later through a detour. The quality of an online method is therefore decided largely by how it handles these moments, and the methods in this report differ mostly in that respect. We study the problem on occupancy grids, where the robot occupies one cell, senses its surroundings with a short-range lidar and must cover every free cell it can reach; \cref{sec:problem} gives the formal definition.
+
+\subsection{Online coverage methods}
+
+\paragraph{BA*.} Boustrophedon methods drive back and forth in parallel lanes, the way a farmer ploughs a field. BA* \citep{viet2013bastar} performs boustrophedon motions until the robot is surrounded by covered cells or obstacles, collects the \emph{backtracking points} that still border uncovered space, and returns to the best one with an A* path that is afterwards smoothed (A*SPT).
+
+\paragraph{$\varepsilon^*$.} Potential-field methods replace the explicit lane structure by a scalar field over the map. $\varepsilon^*$ \citep{song2018epsilonstar} keeps a hierarchy of such fields at several resolutions (MAPS) and is controlled by an exploratory Turing machine. The robot moves to the unexplored cell with the highest potential nearby; when the local field is flat it looks at a coarser level to find an escape waypoint.
+
+\paragraph{C*.} Graph-based methods keep a compact graph of where the robot may go. C* \citep{shen2025cstar} builds a \emph{rapidly covering graph} from samples on parallel laps, prunes it to the nodes that matter, escapes dead ends through retreat nodes, and detects enclosed coverage holes early so that it can cover them with a short tour instead of a long detour later.
+
+\paragraph{Spanning-tree coverage.} Spanning Tree Coverage (STC) and its online variant Spiral-STC \citep{gabriely2003online} build a spanning tree over a coarse grid of $2\times2$ cells and circle around it, covering every cell of a fully free coarse cell exactly once. They give the best-known theoretical guarantees for online grid coverage, which makes them the reference point for our competitive analysis, but cells in partially occupied coarse cells can be missed.
+
+\paragraph{TRACE.} TRACE \citep{shen2026trace} keeps a hierarchical coverage tree that follows how the uncovered space splits into disconnected regions as obstacles and covered cells are discovered. It maintains a global visiting order of these regions, updating only the affected parts, and a local planner produces back-and-forth paths guided by that order.
+
+\paragraph{Reinforcement learning.} End-to-end reinforcement learning \citep{jonnarth2024learning} learns a coverage policy directly from observations, without a hand-designed lane structure. It needs extensive training and offers no coverage guarantee; we discuss it but do not implement it.
+
+\Cref{tab:families} compares the six families. The first three, together with an offline reference, are implemented and evaluated in this project.
+
+\begin{table}[ht]
+\centering
+\caption{Online coverage methods discussed in this report.}
+\label{tab:families}
+\small
+\begin{tabularx}{\textwidth}{lXXXll}
+\toprule
+Method & Memory of the map & Normal motion & When stuck & Random? & Implemented \\
+\midrule
+BA* & covered tiles (model $M$) & boustrophedon, priority N--S--E--W & backtracking point (Eq.~9), A* + A*SPT & no & yes \\
+$\varepsilon^*$ & multi-level potential maps (MAPS) & highest potential in a window & escape waypoint at a coarser level & yes & yes \\
+C* & sparse graph on laps (RCG) & node to node, left--up--down--right & nearest retreat node; hole tours & yes & yes \\
+Spiral-STC & spanning tree on $2\times2$ coarse cells & circle around the tree & backtrack along the tree & no & no \\
+TRACE & hierarchical coverage tree of uncovered regions & back-and-forth, guided by a global tour & next region of the tour & no & no \\
+RL & learned policy (neural network) & learned & learned & yes & no \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Contributions}
+
+This project makes three contributions.
+\begin{enumerate}
+\item We reproduce simplified versions of BA*, $\varepsilon^*$ and C*, together with an offline boustrophedon cellular decomposition as a reference, in one grid framework where every method uses the same robot, the same lidar and the same measurement code. Differences in the results therefore come from the algorithms and not from the test bench. Every place where a paper had to be interpreted or simplified is documented.
+\item We add navigator algorithms for ablation: the way $\varepsilon^*$ drives to an escape waypoint can be Bug2 \citep{lumelsky1987path}, as in the $\varepsilon^*$ paper, which relies on bug algorithms \citep{ng2007performance} for this, or an A* path on the robot's own map, and C*'s pruning and hole tours can be switched off.
+\item We compare the methods in 32{,}265 runs on 318 maps: random maps, real floor plans, maps of growing size, tiny maps with a known optimum, and adversarial comb maps. We check every run for complete coverage and explain why BA* and our $\varepsilon^*$ sometimes miss cells. We also show that the weak results of our $\varepsilon^*$ come mainly from its navigator and not from its potential field.
+\end{enumerate}
+
+\subsection{Outline}
+
+\Cref{sec:problem} defines the problem, its complexity and the metrics. \Cref{sec:algorithms} describes the framework and the algorithms, and \cref{sec:analysis} analyses their correctness and complexity. \Cref{sec:experiments} presents the experimental design and results, \cref{sec:extensions} the extensions, and \cref{sec:conclusion} concludes with the limitations of the study.

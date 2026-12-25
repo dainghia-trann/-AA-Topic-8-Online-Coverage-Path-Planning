@@ -1,0 +1,24 @@
+\begin{table}[ht]
+\centering
+\caption{E11: effect of the lidar range on the 33 main maps with 20\,\% obstacles (medians over maps; $p$: Wilcoxon test on path length).}
+\label{tab:e11}
+\small
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Method & Range & $L/(N-1)$ & Overlap (\%) & Computation time (s) & $p$ against range 3 \\
+\midrule
+BA* & 1 & 1.101 & 11.1 & 0.20 & identical \\
+ & 3 & 1.101 & 11.1 & 0.22 & -- \\
+ & 5 & 1.101 & 11.1 & 0.25 & identical \\
+\addlinespace
+$\varepsilon^*$ & 1 & 1.168 & 14.8 & 17.55 & $0.284$ \\
+ & 3 & 1.176 & 16.0 & 17.71 & -- \\
+ & 5 & 1.176 & 16.0 & 15.50 & $0.196$ \\
+\addlinespace
+C* & 1 & 1.429 & 40.1 & 1.39 & $<0.001$ \\
+ & 3 & 1.114 & 10.9 & 0.51 & -- \\
+ & 5 & 1.114 & 10.9 & 0.59 & $0.433$ \\
+\bottomrule
+\end{tabular}
+\end{table}

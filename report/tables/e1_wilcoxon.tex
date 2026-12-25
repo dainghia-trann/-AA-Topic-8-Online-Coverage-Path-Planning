@@ -1,0 +1,19 @@
+\begin{table}[ht]
+\centering
+\caption{E1: paired comparisons on 200 instances (100 maps, two starts). $\Delta$ is the median paired difference of A relative to B (negative: A is lower); $p$ is the Wilcoxon signed-rank $p$-value after Holm correction over the six pairs.}
+\label{tab:e1wilcoxon}
+\small
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+& \multicolumn{2}{c}{Path length} & \multicolumn{2}{c}{Turns} & \multicolumn{2}{c}{Overlap} & A shorter \\ A vs.\ B & $\Delta$ (\%) & $p$ & $\Delta$ (\%) & $p$ & $\Delta$ (pp) & $p$ & (\% of inst.) \\
+\midrule
+BA* vs.\ $\varepsilon^*$ & $-5.8$ & $<0.001$ & $-37.3$ & $<0.001$ & $-3.5$ & $<0.001$ & 84 \\
+BA* vs.\ C* & $-0.5$ & $0.025$ & $-2.8$ & $<0.001$ & $+0.7$ & $0.043$ & 58 \\
+BA* vs.\ Offline BCD & $+0.4$ & $0.025$ & $+7.5$ & $<0.001$ & $+0.7$ & $<0.001$ & 46 \\
+$\varepsilon^*$ vs.\ C* & $+5.1$ & $<0.001$ & $+56.0$ & $<0.001$ & $+4.2$ & $<0.001$ & 22 \\
+$\varepsilon^*$ vs.\ Offline BCD & $+6.9$ & $<0.001$ & $+73.0$ & $<0.001$ & $+4.9$ & $<0.001$ & 13 \\
+C* vs.\ Offline BCD & $+1.0$ & $<0.001$ & $+10.4$ & $<0.001$ & $+0.1$ & $0.454$ & 35 \\
+\bottomrule
+\end{tabular}
+\end{table}

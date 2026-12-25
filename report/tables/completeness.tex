@@ -1,0 +1,20 @@
+\begin{table}[ht]
+\centering
+\caption{Runs that ended before every reachable cell was covered, out of all runs. In E6, $\varepsilon^*$ uses A* escapes and BA* the path-based cost.}
+\label{tab:completeness}
+\small
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{llrrrrr}
+\toprule
+& & BA* & $\varepsilon^*$ & C* & Offline BCD & Lowest coverage (\%) \\
+\midrule
+E1 & main maps & 0 / 500 & 324 / 6{,}000 & 0 / 6{,}000 & 0 / 500 & 87.5 \\
+E3 & indoor maps & 11 / 500 & 383 / 3{,}000 & 0 / 3{,}000 & 0 / 500 & 9.9 \\
+E4 & scaling maps & 0 / 100 & 66 / 720 & 0 / 720 & 0 / 100 & 97.2 \\
+E6 & ablations & 0 / 33 & 0 / 990 & 0 / 1{,}980 & -- & -- \\
+E7 & tiny maps & 0 / 50 & 90 / 1{,}500 & 0 / 1{,}500 & 0 / 50 & 60.7 \\
+E8 & comb maps & 0 / 8 & 19 / 240 & 0 / 240 & 0 / 8 & 99.3 \\
+E11 & lidar 1 and 5 & 0 / 66 & 110 / 1{,}980 & 0 / 1{,}980 & -- & 98.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
