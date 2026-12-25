@@ -13,6 +13,7 @@ extras(method, result) returns method-specific numbers for the results table.
 """
 
 from algorithms.ba_star.ba_star import BAStar
+from algorithms.c_star.c_star import CStar
 from algorithms.epsilon_star.epsilon_star import EpsilonStar
 from algorithms.offline_bcd.offline_bcd import OfflineBCD
 from robot.robot import Robot
@@ -41,6 +42,9 @@ def build(method, workspace, simulator, start, seed):
     if algorithm == "ba_star":
         robot = Robot(simulator)                         # robot frame: starts at (0, 0)
         return lambda: BAStar(**options).run(robot)
+    if algorithm == "c_star":
+        robot = Robot(simulator)                         # robot frame: starts at (0, 0)
+        return lambda: CStar(seed=seed, **options).run(robot)
     if algorithm == "epsilon_star":
         robot = Robot(simulator, start=start)            # epsilon* uses map-sized arrays: world frame
         return lambda: EpsilonStar(workspace.width, workspace.height, seed=seed, **options).run(robot)
