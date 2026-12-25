@@ -1,0 +1,48 @@
+         17577933 function calls (17577918 primitive calls) in 9.192 seconds
+
+   Ordered by: cumulative time
+   List reduced from 113 to 40 due to restriction <40>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    9.194    9.194 D:\CS\AA\OCPP_Grid\OCPP_Grid\experiments\methods.py:47(<lambda>)
+        1    0.005    0.005    9.194    9.194 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\c_star\c_star.py:60(run)
+      332    0.014    0.000    8.610    0.026 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\c_star\c_star.py:115(_drive)
+     1355    0.014    0.000    8.054    0.006 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\c_star\c_star.py:129(_sense)
+     1355    0.021    0.000    7.890    0.006 D:\CS\AA\OCPP_Grid\OCPP_Grid\robot\robot.py:45(lidar)
+     1355    0.004    0.000    7.868    0.006 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\simulator.py:168(lidar)
+     1355    0.085    0.000    7.864    0.006 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\simulator.py:180(_scan)
+    65040    1.835    0.000    7.722    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\simulator.py:159(_visible)
+  3489759    1.688    0.000    2.574    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:37(cell_at)
+  1724459    0.604    0.000    2.195    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\simulator.py:107(_blocked)
+  1779418    1.166    0.000    1.649    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\workspace.py:23(is_obstacle)
+    67748    1.269    0.000    1.361    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:59(sample_segment)
+  6979518    0.886    0.000    0.886    0.000 {built-in method math.floor}
+     1354    0.004    0.000    0.538    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\robot\robot.py:30(go_to)
+     1354    0.004    0.000    0.534    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\simulator.py:110(drive)
+     1354    0.018    0.000    0.529    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\simulator.py:125(_drive)
+      334    0.005    0.000    0.528    0.002 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\c_star\pruning.py:53(prune)
+      334    0.152    0.000    0.502    0.002 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\c_star\pruning.py:27(essential_nodes)
+  1779418    0.483    0.000    0.483    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\workspace.py:19(in_bounds)
+     1354    0.118    0.000    0.452    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:65(line_of_sight)
+    45136    0.036    0.000    0.205    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\c_star\known_map.py:46(touches_unknown)
+47751/47736    0.066    0.000    0.179    0.000 {built-in method builtins.any}
+    28470    0.082    0.000    0.124    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:46(circle_points)
+   343534    0.108    0.000    0.108    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\c_star\known_map.py:49(<genexpr>)
+   131519    0.046    0.000    0.082    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\c_star\known_map.py:33(is_free)
+    45074    0.029    0.000    0.075    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\c_star\pruning.py:22(is_lap_end)
+     1328    0.009    0.000    0.065    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\c_star\rcg.py:36(add_node)
+    71546    0.029    0.000    0.053    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:17(distance)
+   263003    0.052    0.000    0.052    0.000 {method 'append' of 'list' objects}
+     7642    0.019    0.000    0.050    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\c_star\rcg.py:85(_connect_cross)
+     1354    0.013    0.000    0.047    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:90(cells_on_segment)
+   141691    0.040    0.000    0.040    0.000 {method 'get' of 'dict' objects}
+     7416    0.016    0.000    0.039    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\c_star\known_map.py:57(segment_is_free)
+   117790    0.035    0.000    0.035    0.000 {method 'add' of 'set' objects}
+     1355    0.006    0.000    0.035    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\c_star\rcg.py:94(refresh)
+    71389    0.030    0.000    0.030    0.000 {built-in method builtins.max}
+     1328    0.006    0.000    0.026    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\c_star\rcg.py:76(_connect_lap)
+    71546    0.024    0.000    0.024    0.000 {built-in method math.hypot}
+      327    0.003    0.000    0.022    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\c_star\holes.py:29(find_hole)
+     1355    0.005    0.000    0.022    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\c_star\sampling.py:13(frontier_samples)
+
+

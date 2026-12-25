@@ -1,0 +1,32 @@
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{llllllll}
+\toprule
+metric & method\_a & method\_b & instances & median\_a & median\_b & a\_smaller\_in & p\_value \\
+\midrule
+path\_length & ba\_star & ba\_star\_astar\_cost & 33 & 1403.3645 & 1384.6471 & 0.2727 & 0.0072 \\
+turns & ba\_star & ba\_star\_astar\_cost & 33 & 225.0000 & 220.0000 & 0.1818 & 0.0008 \\
+overlap & ba\_star & ba\_star\_astar\_cost & 33 & 0.1106 & 0.1021 & 0.2121 & 0.0054 \\
+completion\_time\_s & ba\_star & ba\_star\_astar\_cost & 33 & 1860.6018 & 1831.2864 & 0.2424 & 0.0029 \\
+computation\_time\_s & ba\_star & ba\_star\_astar\_cost & 33 & 0.2197 & 15.9616 & 1.0000 & 2.3e-10 \\
+path\_length & epsilon\_star & epsilon\_star\_astar & 33 & 1496.0538 & 1383.4508 & 0.1212 & 3.2e-06 \\
+turns & epsilon\_star & epsilon\_star\_astar & 33 & 333.0000 & 313.0000 & 0.1212 & 0.0002 \\
+overlap & epsilon\_star & epsilon\_star\_astar & 33 & 0.1603 & 0.0731 & 0.0606 & 2.3e-06 \\
+completion\_time\_s & epsilon\_star & epsilon\_star\_astar & 33 & 2042.7295 & 1887.2529 & 0.0909 & 3.2e-06 \\
+computation\_time\_s & epsilon\_star & epsilon\_star\_astar & 33 & 17.7123 & 16.2640 & 0.0000 & 2.3e-10 \\
+path\_length & c\_star & c\_star\_no\_prune & 33 & 1410.4558 & 1703.8589 & 1.0000 & 2.3e-10 \\
+turns & c\_star & c\_star\_no\_prune & 33 & 226.0000 & 276.0000 & 1.0000 & 5.4e-07 \\
+overlap & c\_star & c\_star\_no\_prune & 33 & 0.1089 & 0.3239 & 1.0000 & 2.3e-10 \\
+completion\_time\_s & c\_star & c\_star\_no\_prune & 33 & 1876.8987 & 2317.8944 & 1.0000 & 2.3e-10 \\
+computation\_time\_s & c\_star & c\_star\_no\_prune & 33 & 0.5127 & 0.5616 & 0.6970 & 0.0088 \\
+path\_length & c\_star & c\_star\_no\_holes & 33 & 1410.4558 & 1410.4558 & 0.1212 & 0.1380 \\
+turns & c\_star & c\_star\_no\_holes & 33 & 226.0000 & 226.0000 & 0.1212 & 0.7344 \\
+overlap & c\_star & c\_star\_no\_holes & 33 & 0.1089 & 0.1094 & 0.1212 & 0.1380 \\
+completion\_time\_s & c\_star & c\_star\_no\_holes & 33 & 1876.8987 & 1876.8987 & 0.1515 & 0.1159 \\
+computation\_time\_s & c\_star & c\_star\_no\_holes & 33 & 0.5127 & 0.5081 & 0.0606 & 3.3e-09 \\
+\bottomrule
+\end{tabular}
+\caption{E6: design-choice ablations (paired Wilcoxon, 20% density maps, bottom-left start)}
+\label{tab:E6_ablations}
+\end{table}

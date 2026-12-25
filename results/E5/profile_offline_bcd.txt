@@ -1,0 +1,48 @@
+         2715689 function calls in 1.431 seconds
+
+   Ordered by: cumulative time
+   List reduced from 59 to 40 due to restriction <40>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    1.431    1.431 D:\CS\AA\OCPP_Grid\OCPP_Grid\experiments\methods.py:53(<lambda>)
+        1    0.003    0.003    1.431    1.431 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\offline_bcd\offline_bcd.py:43(run)
+       19    0.165    0.009    0.794    0.042 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\offline_bcd\ordering.py:20(shortest_paths_from)
+     1366    0.143    0.000    0.549    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:65(line_of_sight)
+     1298    0.002    0.000    0.530    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\robot\robot.py:30(go_to)
+     1298    0.002    0.000    0.528    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\simulator.py:110(drive)
+     1298    0.010    0.000    0.525    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\simulator.py:125(_drive)
+   197068    0.164    0.000    0.497    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\astar.py:27(neighbors)
+   366732    0.242    0.000    0.340    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\workspace.py:23(is_obstacle)
+   332757    0.164    0.000    0.251    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:37(cell_at)
+    33811    0.098    0.000    0.148    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:46(circle_points)
+   176748    0.063    0.000    0.109    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:17(distance)
+   366732    0.098    0.000    0.098    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\workspace.py:19(in_bounds)
+       19    0.000    0.000    0.089    0.005 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\ba_star\astar_spt.py:6(smooth_path)
+   665514    0.087    0.000    0.087    0.000 {built-in method math.floor}
+   279949    0.053    0.000    0.053    0.000 {method 'append' of 'list' objects}
+     1298    0.012    0.000    0.047    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:90(cells_on_segment)
+   176748    0.046    0.000    0.046    0.000 {built-in method math.hypot}
+       19    0.000    0.000    0.038    0.002 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\path_following.py:4(follow)
+     2664    0.030    0.000    0.034    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:59(sample_segment)
+    24308    0.013    0.000    0.013    0.000 {built-in method _heapq.heappop}
+    29027    0.008    0.000    0.008    0.000 {method 'add' of 'set' objects}
+    24289    0.006    0.000    0.006    0.000 {built-in method _heapq.heappush}
+     2731    0.001    0.000    0.006    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\simulator.py:107(_blocked)
+        1    0.002    0.002    0.005    0.005 D:\CS\AA\OCPP_Grid\OCPP_Grid\evaluation\metrics.py:40(reachable_free_cells)
+       19    0.000    0.000    0.004    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\offline_bcd\sweep.py:63(sweep_options)
+       76    0.001    0.000    0.004    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\offline_bcd\sweep.py:41(sweep_cells)
+      860    0.002    0.000    0.003    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\offline_bcd\sweep.py:34(_walk)
+       19    0.001    0.000    0.003    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\offline_bcd\ordering.py:48(closest_option)
+     1647    0.001    0.000    0.002    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\world\workspace.py:26(is_free)
+        1    0.000    0.000    0.002    0.002 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\offline_bcd\decomposition.py:54(decompose)
+     3450    0.002    0.000    0.002    0.000 {built-in method builtins.max}
+     1298    0.001    0.000    0.002    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:22(heading)
+     1297    0.001    0.000    0.002    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\navigation\geometry.py:27(wrap_angle)
+     2047    0.001    0.000    0.001    0.000 {method 'get' of 'dict' objects}
+       40    0.001    0.000    0.001    0.000 D:\CS\AA\OCPP_Grid\OCPP_Grid\algorithms\offline_bcd\decomposition.py:36(column_segments)
+     1298    0.001    0.000    0.001    0.000 {built-in method math.atan2}
+      670    0.001    0.000    0.001    0.000 {built-in method builtins.round}
+     2664    0.001    0.000    0.001    0.000 {built-in method math.ceil}
+     1838    0.000    0.000    0.000    0.000 {built-in method builtins.len}
+
+
